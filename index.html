@@ -944,22 +944,22 @@
 
   /* FAQ */
   .faq-list { max-width: 58rem; margin: 2rem auto 0; }
-  .faq-item { padding: 1.35rem 0; border-top: 1px solid var(--hairline); }
+  .faq-item { padding: 1.35rem 0; border-top: 1px solid var(--hairline); transition: padding-left 0.25s ease; } .faq-item:hover { padding-left: 0.35rem; }
   .faq-item:last-child { border-bottom: 1px solid var(--hairline); }
   .faq-item h3 { margin: 0; }
   .faq-question {
     width: 100%;
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     background: none; border: none; padding: 0; cursor: pointer;
-    font-family: 'Forum', serif; font-weight: 400; font-size: 1.2rem; color: var(--ink);
+    font-family: 'Forum', serif; font-weight: 400; font-size: 1.2rem; color: var(--ink); transition: color 0.2s ease;
     text-align: left;
   }
   .faq-question:hover { color: var(--gold); }
-  .faq-chevron { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; color: var(--gold); transition: transform 0.2s ease; }
+  .faq-chevron { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; color: var(--gold); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
   .faq-question[aria-expanded="true"] .faq-chevron { transform: rotate(180deg); }
-  .faq-answer { padding-top: 0.75rem; }
+  .faq-answer { display: grid; grid-template-rows: 0fr; overflow: hidden; opacity: 0; transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; } .faq-answer.is-open { grid-template-rows: 1fr; opacity: 1; }
   .faq-answer[hidden] { display: none; }
-  .faq-item p { font-size: 0.95rem; margin: 0; max-width: 42rem; }
+  .faq-item p { font-size: 0.95rem; margin: 0; max-width: 42rem; padding-top: 0.75rem; overflow: hidden; }
 
   /* PRODUCED FOR â CLIENT LOGOS */
   .logos-section {
@@ -1772,7 +1772,7 @@
     });
   });
 
-  // FAQ accordion: single-open, keyboard accessible, aria-expanded managed
+  function faqExpand(btn) { var el = document.getElementById(btn.getAttribute('aria-controls')); el.hidden = false; requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('is-open'); }); }); } function faqCollapse(btn) { var el = document.getElementById(btn.getAttribute('aria-controls')); el.classList.remove('is-open'); var onEnd = function(e){ if (e.propertyName === 'grid-template-rows') { el.hidden = true; el.removeEventListener('transitionend', onEnd); } }; el.addEventListener('transitionend', onEnd); } // FAQ accordion: single-open, keyboard accessible, aria-expanded managed
   document.querySelectorAll('.faq-question').forEach(btn => {
     btn.addEventListener('click', () => {
       const expanded = btn.getAttribute('aria-expanded') === 'true';
@@ -1780,11 +1780,11 @@
       document.querySelectorAll('.faq-question').forEach(other => {
         if (other !== btn) {
           other.setAttribute('aria-expanded', 'false');
-          document.getElementById(other.getAttribute('aria-controls')).hidden = true;
+          faqCollapse(other);
         }
       });
       btn.setAttribute('aria-expanded', String(!expanded));
-      document.getElementById(btn.getAttribute('aria-controls')).hidden = expanded;
+      if (expanded) { faqCollapse(btn); } else { faqExpand(btn); }
     });
   });
 
