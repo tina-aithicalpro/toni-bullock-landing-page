@@ -1772,7 +1772,7 @@
     });
   });
 
-  function faqExpand(btn) { var el = document.getElementById(btn.getAttribute('aria-controls')); el.hidden = false; requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('is-open'); }); }); } function faqCollapse(btn) { var el = document.getElementById(btn.getAttribute('aria-controls')); el.classList.remove('is-open'); var onEnd = function(e){ if (e.propertyName === 'grid-template-rows') { el.hidden = true; el.removeEventListener('transitionend', onEnd); } }; el.addEventListener('transitionend', onEnd); } // FAQ accordion: single-open, keyboard accessible, aria-expanded managed
+  document.querySelectorAll('.faq-answer').forEach(function(el){ el.addEventListener('transitionend', function(e){ if (e.propertyName === 'grid-template-rows' && !el.classList.contains('is-open')) { el.hidden = true; } }); }); function faqExpand(btn) { var el = document.getElementById(btn.getAttribute('aria-controls')); el.hidden = false; requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('is-open'); }); }); } function faqCollapse(btn) { var el = document.getElementById(btn.getAttribute('aria-controls')); el.classList.remove('is-open'); } // FAQ accordion: single-open, keyboard accessible, aria-expanded managed
   document.querySelectorAll('.faq-question').forEach(btn => {
     btn.addEventListener('click', () => {
       const expanded = btn.getAttribute('aria-expanded') === 'true';
